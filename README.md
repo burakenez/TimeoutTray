@@ -16,6 +16,7 @@ A small Windows tray app for viewing and changing the **Screen Off** and **Syste
   | Quick Off | 1 minute | 5 minutes |
   | Never Off | Never | Never |
 
+- The menu follows the Windows light or dark theme.
 - **Start with Windows**, **Open Windows Power Settings** and **Exit**.
 
 Every change applies to both plugged in and battery modes. If the two differ (because they were set elsewhere), the menu shows both on devices with a battery. The checkmark and tooltip follow the power source in use.

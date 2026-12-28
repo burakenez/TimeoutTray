@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -12,6 +11,7 @@ class TrayApp : ApplicationContext
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string RunValue = "TimeoutTray";
+    const string ThemeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
     readonly NotifyIcon icon = new NotifyIcon();
     readonly ContextMenuStrip menu = new ContextMenuStrip();
@@ -20,6 +20,8 @@ class TrayApp : ApplicationContext
     readonly ToolStripMenuItem screenMenu;
     readonly ToolStripMenuItem sleepMenu;
     readonly ToolStripMenuItem startup;
+    readonly ToolStripRenderer lightRenderer = new ToolStripProfessionalRenderer();
+    readonly ToolStripRenderer darkRenderer = new DarkRenderer();
 
     public TrayApp()
     {
@@ -43,9 +45,13 @@ class TrayApp : ApplicationContext
             new ToolStripSeparator(),
             Item("Exit", ExitThread)
         });
-        menu.Opening += delegate { RefreshStatus(); };
+        menu.Opening += delegate
+        {
+            menu.Renderer = UsesDarkTheme() ? darkRenderer : lightRenderer;
+            RefreshStatus();
+        };
 
-        icon.Icon = DrawIcon();
+        icon.Icon = new Icon(typeof(TrayApp).Assembly.GetManifestResourceStream("app.ico"), SystemInformation.SmallIconSize);
         icon.ContextMenuStrip = menu;
         icon.MouseUp += delegate(object sender, MouseEventArgs e)
         {
@@ -178,24 +184,11 @@ class TrayApp : ApplicationContext
         }
     }
 
-    /// <summary>White power symbol on a blue disc, readable on light and dark taskbars.</summary>
-    static Icon DrawIcon()
+    /// <summary>Follows the Windows mode, which also colors the taskbar.</summary>
+    static bool UsesDarkTheme()
     {
-        int size = SystemInformation.SmallIconSize.Width;
-        using (Bitmap bitmap = new Bitmap(size, size))
-        {
-            using (Graphics g = Graphics.FromImage(bitmap))
-            using (Brush blue = new SolidBrush(Color.FromArgb(0, 120, 212)))
-            using (Pen white = new Pen(Color.White, size / 9f))
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.FillEllipse(blue, 0, 0, size - 1, size - 1);
-                float c = (size - 1) / 2f, r = size * 0.26f;
-                g.DrawArc(white, c - r, c - r, 2 * r, 2 * r, -50, 280);
-                g.DrawLine(white, c, size * 0.16f, c, c);
-            }
-            // The handle lives as long as the process, so it is never destroyed.
-            return Icon.FromHandle(bitmap.GetHicon());
-        }
+        if (SystemInformation.HighContrast) return false;
+        using (RegistryKey key = Registry.CurrentUser.OpenSubKey(ThemeKey))
+            return key != null && 0.Equals(key.GetValue("SystemUsesLightTheme"));
     }
 }

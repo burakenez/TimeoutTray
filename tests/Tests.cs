@@ -79,6 +79,11 @@ static class Tests
             menu.Close();
         }
 
+        bool dark = 0.Equals(Registry.GetValue(
+            @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 1));
+        Equal(dark && !SystemInformation.HighContrast, menu.Renderer is DarkRenderer);
+        Equal(menu.Renderer, screenMenu.DropDown.Renderer);
+
         foreach (ToolStripMenuItem item in screenMenu.DropDownItems.Cast<ToolStripMenuItem>().ToArray())
         {
             item.PerformClick();
@@ -108,6 +113,7 @@ static class Tests
         if (screenshot != null)
         {
             menu.Show(100, 100);
+            screenMenu.Select();
             screenMenu.ShowDropDown();
             Application.DoEvents();
             ToolStripDropDown sub = screenMenu.DropDown;

@@ -7,6 +7,8 @@ TimeoutTray is a Windows tray app that edits the screen and sleep timeouts of th
 - `src/Program.cs`: entry point and single-instance check
 - `src/TrayApp.cs`: tray icon, menu, presets and startup option
 - `src/PowerSettings.cs`: all power plan access, through `powrprof.dll`
+- `src/DarkRenderer.cs`: menu drawing for the Windows dark theme
+- `src/app.ico`: icon for the exe and the tray (16 to 256 px; only the 256 px image may be PNG-compressed, or the tray icon is corrupted)
 - `src/app.manifest`: DPI awareness and `asInvoker` privileges
 - `tests/Tests.cs`: end-to-end tests that drive the real menu
 - `build.ps1`: build and test script; output goes to `bin/` (not committed)
