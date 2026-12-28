@@ -1,0 +1,8 @@
+# Build output
+bin/
+
+# Editor and OS files
+.vs/
+.vscode/
+*.user
+Thumbs.db

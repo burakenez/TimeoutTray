@@ -1,0 +1,44 @@
+# TimeoutTray
+
+A small Windows tray app for viewing and changing the **Screen Off** and **System Sleep** timeouts. It edits the active Windows power plan, so changes also show up in Windows Settings.
+
+## Features
+
+- Left-click or right-click the tray icon to open the menu. There is no console window.
+- The current timeouts are at the top of the menu and in the icon's tooltip. They are re-read each time, so changes made elsewhere show up too.
+- **Screen timeout:** 1, 2, 3, 5, 10, 15, 30 or 60 minutes, or Never.
+- **Sleep timeout:** 5, 10, 15, 20, 30, 45, 60 or 120 minutes, or Never.
+- **Presets** set both at once:
+
+  | Preset | Screen | Sleep |
+  |---|---|---|
+  | Work | 15 minutes | 60 minutes |
+  | Quick Off | 1 minute | 5 minutes |
+  | Never Off | Never | Never |
+
+- **Start with Windows**, **Open Windows Power Settings** and **Exit**.
+
+Every change applies to both plugged in and battery modes. If the two differ (because they were set elsewhere), the menu shows both on devices with a battery. The checkmark and tooltip follow the power source in use.
+
+## Build
+
+Requires 64-bit Windows 10 or 11. The script uses the .NET Framework compiler included with Windows, so there is nothing to install.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+This creates `bin\TimeoutTray.exe`, a single file that needs no administrator rights. Exit the app before rebuilding.
+
+To run the tests as well, add `-Test`. They change your real power settings for a few seconds, then restore them.
+
+## Run
+
+Run `bin\TimeoutTray.exe`. Windows may place the icon in the overflow area (the `^` on the taskbar); drag it onto the taskbar to keep it visible.
+
+### Run on Windows startup
+
+1. Put `TimeoutTray.exe` where you want to keep it.
+2. Run it, open the menu and click **Start with Windows**.
+
+Click it again to turn it off. The option is stored for your user account under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. If you move the exe, run it from its new location and click the option again.
