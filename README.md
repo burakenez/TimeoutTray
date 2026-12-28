@@ -24,25 +24,34 @@ A small Windows tray app for viewing and changing the **Screen Off** and **Syste
 
 Every screen or sleep timeout change applies to both plugged in and battery modes. If the two differ (because they were set elsewhere), the menu shows both on devices with a battery. The checkmark and tooltip follow the power source in use.
 
+## Install
+
+Requires 64-bit Windows 10 or 11, and no administrator rights. Download one of these from the [latest release](https://github.com/burakenez/timeout-tray/releases/latest):
+
+- **`TimeoutTray-Setup.exe`** (installer): installs for your user account and adds a Start menu shortcut. You can choose the folder, a desktop shortcut and **Start with Windows**. Uninstall it from Windows Settings > Apps. To update, run the newer installer.
+- **`TimeoutTray.exe`** (portable): a single file that runs from any folder.
+
+The files are not code-signed, so Windows SmartScreen may warn you. Choose **More info > Run anyway** if you trust the download.
+
 ## Build
 
-Requires 64-bit Windows 10 or 11. The script uses the .NET Framework compiler included with Windows, so there is nothing to install.
+The script uses the .NET Framework compiler included with Windows, so the app needs no other tools. The installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`); without it, only the portable exe is built.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-This creates `bin\TimeoutTray.exe`, a single file that needs no administrator rights. Exit the app before rebuilding.
+This creates the portable `bin\TimeoutTray.exe` and the installer `bin\TimeoutTray-Setup.exe`. Exit the app before rebuilding.
 
-To run the tests as well, add `-Test`. They change your real power and screen saver settings for a few seconds, then restore them.
+To run the tests as well, add `-Test`. They change your real power and screen saver settings for a few seconds, then restore them. They also install and uninstall the app, unless it is already installed or set to start with Windows.
 
 ## Run
 
-Run `bin\TimeoutTray.exe`. Windows may place the icon in the overflow area (the `^` on the taskbar); drag it onto the taskbar to keep it visible.
+Start TimeoutTray from the Start menu, or run the portable `TimeoutTray.exe`. Windows may place the icon in the overflow area (the `^` on the taskbar); drag it onto the taskbar to keep it visible.
 
 ### Run on Windows startup
 
-1. Put `TimeoutTray.exe` where you want to keep it.
+1. If you use the portable version, put `TimeoutTray.exe` where you want to keep it.
 2. Run it, open the menu and click **Start with Windows**.
 
 Click it again to turn it off. The option is stored for your user account under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. If you move the exe, run it from its new location and click the option again.
