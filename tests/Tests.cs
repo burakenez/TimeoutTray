@@ -9,12 +9,14 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 /// <summary>
-/// Drives the real tray menu against the real power plan, then restores the original values.
+/// Drives the real tray menu against the real power plan and screen saver settings, then restores the original values.
 /// Results are cross-checked with powercfg rather than with the app's own reader.
 /// </summary>
 static class Tests
 {
     const string RunKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run";
+    const string DesktopKey = @"HKEY_CURRENT_USER\Control Panel\Desktop";
+    static readonly string[] SaverValues = { "SCRNSAVE.EXE", "ScreenSaveActive", "ScreenSaveTimeOut" };
     const int TrayMessage = 0x800, LeftUp = 0x202, RightUp = 0x205;
 
     [STAThread]
@@ -22,6 +24,9 @@ static class Tests
     {
         Timeouts screen = PowerSettings.Screen, sleep = PowerSettings.Sleep;
         object run = Registry.GetValue(RunKey, "TimeoutTray", null);
+        object[] saver = SaverValues.Select(v => Registry.GetValue(DesktopKey, v, null)).ToArray();
+        bool saverEnabled = ScreenSaver.Enabled;
+        uint saverTimeout = ScreenSaver.Timeout;
         try
         {
             Formatting();
@@ -43,6 +48,14 @@ static class Tests
                 if (run == null) key.DeleteValue("TimeoutTray", false);
                 else key.SetValue("TimeoutTray", run);
             }
+            ScreenSaver.Enabled = saverEnabled;
+            ScreenSaver.Timeout = saverTimeout;
+            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Control Panel\Desktop"))
+                for (int i = 0; i < SaverValues.Length; i++)
+                {
+                    if (saver[i] == null) key.DeleteValue(SaverValues[i], false);
+                    else key.SetValue(SaverValues[i], saver[i]);
+                }
         }
     }
 
@@ -102,6 +115,8 @@ static class Tests
         Preset(presets, "Quick Off", 60, 300);
         Equal("Screen: 1 minute\nSleep: 5 minutes", icon.Text);
 
+        Saver(menu);
+
         ToolStripMenuItem startup = Find(menu.Items, "Start with Windows");
         bool before = startup.Checked;
         startup.PerformClick();
@@ -133,6 +148,49 @@ static class Tests
         app.ThreadExit += delegate { exited = true; };
         Find(menu.Items, "Exit").PerformClick();
         Equal(true, exited);
+    }
+
+    static void Saver(ContextMenuStrip menu)
+    {
+        ToolStripMenuItem use = Find(menu.Items, "Use screen saver");
+        ToolStripMenuItem select = Find(menu.Items, "Select screen saver");
+        ToolStripMenuItem timeout = Find(menu.Items, "Screen saver timeout");
+
+        // Turning it on with nothing configured must give a screen saver that really starts.
+        ScreenSaver.Enabled = false;
+        ScreenSaver.Timeout = 0;
+        Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop", true).DeleteValue("SCRNSAVE.EXE", false);
+        use.PerformClick();
+        Equal(true, use.Checked);
+        Equal("Screen saver: Blank, 10 minutes", menu.Items[2].Text);
+
+        foreach (ToolStripMenuItem item in timeout.DropDownItems.Cast<ToolStripMenuItem>().ToArray())
+        {
+            item.PerformClick();
+            Equal(item.Text, Checked(timeout));
+            Equal(item.Tag.ToString(), Registry.GetValue(DesktopKey, "ScreenSaveTimeOut", null));
+        }
+
+        use.PerformClick();
+        Equal(false, use.Checked);
+        Equal("0", Registry.GetValue(DesktopKey, "ScreenSaveActive", null));
+        Equal("Screen saver: Off", menu.Items[2].Text);
+
+        // Selecting one turns the screen saver on.
+        foreach (ToolStripMenuItem item in select.DropDownItems.Cast<ToolStripMenuItem>().ToArray())
+        {
+            item.PerformClick();
+            Equal(item.Text, Checked(select));
+            Equal(true, use.Checked);
+            Equal(item.Tag, Registry.GetValue(DesktopKey, "SCRNSAVE.EXE", null));
+            Equal("1", Registry.GetValue(DesktopKey, "ScreenSaveActive", null));
+        }
+
+        // A missing file must not break the menu.
+        ScreenSaver.Selected = @"C:\missing\Gone.scr";
+        use.PerformClick();
+        use.PerformClick();
+        Equal("Screen saver: Gone, 60 minutes", menu.Items[2].Text);
     }
 
     static void Preset(ToolStripMenuItem presets, string name, uint screen, uint sleep)

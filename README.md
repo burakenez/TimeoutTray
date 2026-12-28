@@ -1,6 +1,6 @@
 # TimeoutTray
 
-A small Windows tray app for viewing and changing the **Screen Off** and **System Sleep** timeouts. It edits the active Windows power plan, so changes also show up in Windows Settings.
+A small Windows tray app for viewing and changing the **Screen Off** and **System Sleep** timeouts and the **screen saver**. It edits the active Windows power plan and your Windows screen saver settings, so changes also show up in Windows Settings.
 
 ## Features
 
@@ -16,10 +16,13 @@ A small Windows tray app for viewing and changing the **Screen Off** and **Syste
   | Quick Off | 1 minute | 5 minutes |
   | Never Off | Never | Never |
 
+- **Use screen saver** turns the screen saver on or off. If none was selected, it uses Blank; if no timeout was set, it uses 10 minutes.
+- **Select screen saver** lists the screen savers installed in Windows. Selecting one also turns the screen saver on.
+- **Screen saver timeout:** 1, 2, 3, 5, 10, 15, 30 or 60 minutes. Choose less than the screen timeout, or the screen turns off first. Presets do not change the screen saver.
 - The menu follows the Windows light or dark theme.
 - **Start with Windows**, **Open Windows Power Settings** and **Exit**.
 
-Every change applies to both plugged in and battery modes. If the two differ (because they were set elsewhere), the menu shows both on devices with a battery. The checkmark and tooltip follow the power source in use.
+Every screen or sleep timeout change applies to both plugged in and battery modes. If the two differ (because they were set elsewhere), the menu shows both on devices with a battery. The checkmark and tooltip follow the power source in use.
 
 ## Build
 
@@ -31,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 This creates `bin\TimeoutTray.exe`, a single file that needs no administrator rights. Exit the app before rebuilding.
 
-To run the tests as well, add `-Test`. They change your real power settings for a few seconds, then restore them.
+To run the tests as well, add `-Test`. They change your real power and screen saver settings for a few seconds, then restore them.
 
 ## Run
 

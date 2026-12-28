@@ -17,8 +17,12 @@ class TrayApp : ApplicationContext
     readonly ContextMenuStrip menu = new ContextMenuStrip();
     readonly ToolStripMenuItem screenStatus = new ToolStripMenuItem { Enabled = false };
     readonly ToolStripMenuItem sleepStatus = new ToolStripMenuItem { Enabled = false };
+    readonly ToolStripMenuItem saverStatus = new ToolStripMenuItem { Enabled = false };
     readonly ToolStripMenuItem screenMenu;
     readonly ToolStripMenuItem sleepMenu;
+    readonly ToolStripMenuItem saverEnabled;
+    readonly ToolStripMenuItem saverMenu = new ToolStripMenuItem("Select screen saver");
+    readonly ToolStripMenuItem saverTimeoutMenu;
     readonly ToolStripMenuItem startup;
     readonly ToolStripRenderer lightRenderer = new ToolStripProfessionalRenderer();
     readonly ToolStripRenderer darkRenderer = new DarkRenderer();
@@ -35,11 +39,28 @@ class TrayApp : ApplicationContext
         AddPreset(presets, "Quick Off", 1, 5);
         AddPreset(presets, "Never Off", 0, 0);
 
+        saverEnabled = Item("Use screen saver", delegate { ScreenSaver.Enabled = !ScreenSaver.Enabled; });
+        // shortcut: listed once, so a newly installed screen saver appears after restarting the app.
+        foreach (string file in ScreenSaver.Installed())
+        {
+            string path = file;
+            ToolStripMenuItem item = Item(ScreenSaver.Name(path), delegate
+            {
+                ScreenSaver.Selected = path;
+                ScreenSaver.Enabled = true;
+            });
+            item.Tag = path;
+            saverMenu.DropDownItems.Add(item);
+        }
+        saverTimeoutMenu = TimeoutMenu("Screen saver timeout", new uint[] { 1, 2, 3, 5, 10, 15, 30, 60 },
+            delegate(uint s) { ScreenSaver.Timeout = s; });
+
         startup = Item("Start with Windows", ToggleStartup);
 
         menu.Items.AddRange(new ToolStripItem[] {
-            screenStatus, sleepStatus, new ToolStripSeparator(),
+            screenStatus, sleepStatus, saverStatus, new ToolStripSeparator(),
             screenMenu, sleepMenu, presets, new ToolStripSeparator(),
+            saverEnabled, saverMenu, saverTimeoutMenu, new ToolStripSeparator(),
             startup,
             Item("Open Windows Power Settings", delegate { Process.Start("ms-settings:powersleep"); }),
             new ToolStripSeparator(),
@@ -100,7 +121,28 @@ class TrayApp : ApplicationContext
             CheckActive(screenMenu, null);
             CheckActive(sleepMenu, null);
         }
+        RefreshScreenSaver();
         startup.Checked = StartsWithWindows();
+    }
+
+    void RefreshScreenSaver()
+    {
+        try
+        {
+            string selected = ScreenSaver.Selected;
+            bool enabled = ScreenSaver.Enabled;
+            uint timeout = ScreenSaver.Timeout;
+
+            saverStatus.Text = "Screen saver: " + (enabled ? ScreenSaver.Name(selected) + ", " + Format(timeout) : "Off");
+            saverEnabled.Checked = enabled;
+            foreach (ToolStripMenuItem item in saverMenu.DropDownItems)
+                item.Checked = string.Equals((string)item.Tag, selected, StringComparison.OrdinalIgnoreCase);
+            CheckActive(saverTimeoutMenu, timeout);
+        }
+        catch (Win32Exception ex)
+        {
+            saverStatus.Text = "Cannot read screen saver settings: " + ex.Message;
+        }
     }
 
     static void CheckActive(ToolStripMenuItem parent, uint? seconds)

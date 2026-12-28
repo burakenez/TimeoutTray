@@ -1,5 +1,5 @@
 # Builds bin\TimeoutTray.exe with the C# compiler that ships with Windows.
-# -Test also builds and runs the tests, which briefly change and then restore your power settings.
+# -Test also builds and runs the tests, which briefly change and then restore your power and screen saver settings.
 param([switch]$Test)
 
 $ErrorActionPreference = 'Stop'
