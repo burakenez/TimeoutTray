@@ -26,7 +26,7 @@ Every screen or sleep timeout change applies to both plugged in and battery mode
 
 ## Install
 
-Requires 64-bit Windows 10 or 11, and no administrator rights. Download one of these from the [latest release](https://github.com/burakenez/timeout-tray/releases/latest):
+Requires 64-bit Windows 10 or 11, and no administrator rights. Download one of these from the [latest release](https://github.com/burakenez/TimeoutTray/releases/latest):
 
 - **`TimeoutTray-Setup.exe`** (installer): installs for your user account and adds a Start menu shortcut. You can choose the folder, a desktop shortcut and **Start with Windows**. Uninstall it from Windows Settings > Apps. To update, run the newer installer.
 - **`TimeoutTray.exe`** (portable): a single file that runs from any folder.
